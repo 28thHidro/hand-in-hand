@@ -4,7 +4,7 @@ Có 3 trang:
 
 | Trang | Ai dùng | Link |
 |---|---|---|
-| `index.html` | Khán giả. Đây là link ghi vào chip NFC và mã QR | `https://<tên>.github.io/hand-in-hand/` |
+| `index.html` | Khán giả. Đây là link ghi vào chip NFC và mã QR | `https://handinhand-hutech.web.app/` |
 | `led.html` | Máy tính nối màn LED (4224×1600) | `.../led.html` (dùng màn chiếu 16:9 thì thêm `?r=16x9`) |
 | `control.html` | Người điều khiển (BTC) | `.../control.html` |
 
@@ -29,3 +29,11 @@ Khi `js/config.js` chưa có `apiKey`, web chạy ở **chế độ thử**. M�
 - Mỗi điện thoại gửi tối đa 5 lời. Đổi con số này ở `maxPerDevice` trong `js/config.js`.
 - Mỗi lời tối đa 500 ký tự. Firestore cũng chặn lời dài hơn 500 ký tự.
 - Bộ lọc từ ngữ nằm ở `js/filter.js` và chạy 2 lớp: trên điện thoại và trên màn LED.
+
+## Đăng web lên Firebase Hosting
+```bash
+npm install -g firebase-tools
+firebase login
+firebase deploy --only hosting
+```
+Link: https://handinhand-hutech.web.app (màn LED: `/led`, điều khiển: `/control`)
