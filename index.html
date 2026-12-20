@@ -112,6 +112,7 @@ button{font-family:inherit}
 .org .ln{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .org .num{font:700 16.5px/1 "Be Vietnam Pro";color:#142B49;opacity:1;-webkit-font-smoothing:antialiased;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .org .lk{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--soft);color:var(--muted);font:500 12.5px "Be Vietnam Pro";text-decoration:none;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
+.org .num.site{font-size:14px;font-weight:600;letter-spacing:0}
 .org .lk svg{width:12px;height:12px}
 .org .lk:hover{background:var(--pale);border-color:var(--muted);color:var(--navy)}
 .org .na{margin-top:8px;font:400 12px/1.5 "Be Vietnam Pro";color:var(--muted);opacity:.85}
@@ -212,10 +213,11 @@ const CALL='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor
 const ORGS=[
   {name:"PeaceHouse – Ngôi nhà Bình yên",num:"1900 969 680",desc:"Nhà tạm lánh và tham vấn cho phụ nữ, trẻ em bị bạo lực gia đình, xâm hại tình dục."},
   {name:"Ngôi nhà Ánh Dương",num:"024 3333 5599",desc:"Hỗ trợ phụ nữ và trẻ em gái bị bạo lực trên cơ sở giới, bạo lực gia đình."},
-  {name:"Mái ấm Hoa Hồng Nhỏ",num:"028 3872 0308",desc:"Nơi ở an toàn, hỗ trợ tâm lý và học tập cho trẻ em gái bị xâm hại hoặc có nguy cơ (TP.HCM)."}];
+  {name:"Mái ấm Hoa Hồng Nhỏ",url:"https://hcwa.org.vn/mai-am-hoa-hong-nho/",site:"hcwa.org.vn",desc:"Nơi ở an toàn, hỗ trợ tâm lý và học tập cho trẻ em gái bị xâm hại hoặc có nguy cơ (TP.HCM)."}];
+const WEB='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 const tel=n=>"tel:"+n.replace(/\s/g,"");
 $$(".sheet .call").forEach(a=>a.innerHTML=a.innerHTML.replace("CALLICON",CALL));
-$$(".hl").forEach(h=>{h.innerHTML=ORGS.map((o,i)=>`<div class="org"><span class="i">0${i+1}</span><div><div class="nm">${o.name}</div><div class="ds">${o.desc}</div><div class="ln"><span class="num">${o.num}</span><a class="lk" href="${tel(o.num)}" aria-label="Gọi ${o.name}, số ${o.num}">${CALL}Gọi</a></div></div></div>`).join("")});
+$$(".hl").forEach(h=>{h.innerHTML=ORGS.map((o,i)=>`<div class="org"><span class="i">0${i+1}</span><div><div class="nm">${o.name}</div><div class="ds">${o.desc}</div><div class="ln">${o.url?`<span class="num site">${o.site}</span><a class="lk" href="${o.url}" target="_blank" rel="noopener" aria-label="Mở trang web ${o.name}">${WEB}Xem web</a>`:`<span class="num">${o.num}</span><a class="lk" href="${tel(o.num)}" aria-label="Gọi ${o.name}, số ${o.num}">${CALL}Gọi</a>`}</div></div></div>`).join("")});
 
 const el=$("#p1"), cv=$(".bgc",el), c=cv.getContext("2d"), dpr=Math.min(2,devicePixelRatio||1);
 const fitP=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr}; fitP(); new ResizeObserver(fitP).observe(cv);
