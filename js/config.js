@@ -3,12 +3,12 @@
 //    Để trống apiKey = CHẾ ĐỘ THỬ: chạy được ngay trên 1 máy, các tab (điện thoại / LED / điều khiển) nói chuyện với nhau.
 export const CONFIG = {
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: "",
+    apiKey: "AIzaSyDgJccn4iX-Sznr19keUgoFGK8hc2M9bvI",
+    authDomain: "hand-in-hand-d1dad.firebaseapp.com",
+    projectId: "hand-in-hand-d1dad",
+    storageBucket: "hand-in-hand-d1dad.firebasestorage.app",
+    messagingSenderId: "431302439273",
+    appId: "1:431302439273:web:cb9ebc826483191d544df8",
   },
   // 2) Email tài khoản điều khiển (tạo trong Firebase → Authentication → Users). Nhớ ghi giống trong firestore.rules.
   adminEmails: ["dieukhien@handinhand.vn"],
