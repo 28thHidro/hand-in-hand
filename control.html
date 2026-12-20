@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand in Hand – Điều khiển</title>
+<link rel="icon" href="assets/logo_white.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#020716;--card:#06102A;--line:#1C2A52;--ink:#EAF1FF;--mute:#8A9BC4;--blue:#7FB2FF}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+button,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+header img{height:30px}
+header h1{margin:0;font:500 24px "Playfair Display",serif;flex:1}
+.mode{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--mute)}
+.mode.demo{border-color:#8A6A1E;color:#F2CF7A}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{margin:0 0 12px;font:600 12px "Be Vietnam Pro";letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.stats{display:flex;gap:24px;flex-wrap:wrap}
+.stats div b{display:block;font:600 34px/1.1 "Be Vietnam Pro";font-variant-numeric:tabular-nums}
+.stats div span{color:var(--mute);font-size:13px}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scenes button{border:1px solid var(--line);background:#081633;color:var(--ink);border-radius:12px;padding:16px;font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+.scenes button small{display:block;font-weight:400;font-size:12px;color:var(--mute);margin-top:2px}
+.scenes button.on{background:#EAF1FF;color:#06102A}.scenes button.on small{color:#3B4C78}
+.scenes .fin{grid-column:1/-1;padding:22px;font-size:20px;background:linear-gradient(135deg,#123A86,#0A1F52);border-color:#3D6BC9}
+.scenes .fin.on{background:#EAF1FF}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:#030A1E}
+.seg button{border:0;background:none;color:#B9C8EA;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+.seg button.on{background:#EAF1FF;color:#06102A}
+.ghost{border:1px solid var(--line);background:#07112B;color:var(--ink);border-radius:10px;padding:9px 14px;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+.danger{border-color:#6B2232;color:#FFB3BF}
+.list{display:grid;gap:8px;max-height:60vh;overflow:auto;padding-right:4px}
+.msg{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#040B20}
+.msg p{margin:0;white-space:pre-wrap;word-break:break-word}
+.msg small{color:var(--mute);font-size:12px}
+.msg.off{opacity:.45}.msg.off p{text-decoration:line-through}
+.msg.flag{border-color:#6B4A12}
+.msg button{border:1px solid var(--line);background:#0E1D45;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+.empty{color:var(--mute);font-size:14px}
+.ft input{background:#030A1E;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 10px;width:100%}
+.ft p{margin:6px 0 0;font-size:13px;color:var(--mute);min-height:1.4em}
+.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qr #qr{background:#fff;padding:10px;border-radius:10px;line-height:0}
+.qr #qr img,.qr #qr svg{width:150px;height:150px}
+.qr code{display:block;word-break:break-all;font-size:13px;color:#C9D7F5;margin:6px 0}
+.login{max-width:380px;margin:12vh auto;display:grid;gap:12px}
+.login input{background:#030A1E;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:12px;font-size:15px}
+.login button{border:0;background:#EAF1FF;color:#06102A;border-radius:10px;padding:12px;font-weight:600;cursor:pointer;font-size:15px}
+.err{color:#FF9AA8;font-size:13px;min-height:1em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#EAF1FF;color:#06102A;border-radius:10px;padding:10px 16px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<form class="card login" id="login" hidden>
+  <h1 style="margin:0;font:500 24px 'Playfair Display',serif">Trang điều khiển</h1>
+  <p class="empty" style="margin:0">Đăng nhập bằng tài khoản điều khiển của ban tổ chức.</p>
+  <input id="le" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="lp" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+  <div class="err" id="lerr"></div><button>Đăng nhập</button>
+</form>
+
+<div class="wrap" id="app" hidden>
+  <header><img src="assets/logo_white.png" alt="Hand in Hand"><h1>Điều khiển màn LED</h1><span class="mode" id="mode"></span><button class="ghost" id="out">Đăng xuất</button></header>
+  <div class="grid">
+    <div style="display:grid;gap:16px;align-content:start">
+      <section class="card"><h2>Số liệu</h2>
+        <div class="stats"><div><b id="nSess">0</b><span>lời nhắn trong buổi này</span></div><div><b id="nHid">0</b><span>lời đã ẩn</span></div><div><b id="nPhone">0</b><span>số hiện trên điện thoại</span></div></div>
+      </section>
+      <section class="card"><h2>Trình chiếu</h2>
+        <div class="scenes">
+          <button data-scene="idle">Màn chờ<small>Logo, slogan, hướng dẫn chạm vòng</small></button>
+          <button data-scene="live">Đang nhận lời nhắn<small>Lời nhắn trôi ngang màn LED</small></button>
+          <button data-scene="finale" class="fin">Ghép bàn tay ✦<small>Bấm khi MC ra tín hiệu</small></button>
+        </div>
+        <div class="row"><span class="empty">Tốc độ chữ</span><div class="seg" id="speed"><button data-k="slow">Chậm</button><button data-k="medium">Vừa</button><button data-k="fast">Nhanh</button></div></div>
+        <div class="row"><a class="ghost" href="led.html" target="_blank">Mở màn LED ↗</a><a class="ghost" href="led.html?r=16x9" target="_blank">Màn LED 16:9 ↗</a><button class="ghost danger" id="reset">Chạy lại từ đầu</button></div>
+      </section>
+      <section class="card"><h2>Link gắn chip NFC &amp; mã QR dự phòng</h2>
+        <div class="qr"><div id="qr"></div><div><code id="url"></code><button class="ghost" id="copy">Sao chép link</button> <button class="ghost" id="dl">Tải mã QR</button></div></div>
+      </section>
+      <section class="card ft"><h2>Thử bộ lọc từ ngữ</h2><input id="ftIn" placeholder="Gõ một câu để xem có được chiếu không…" autocomplete="off"><p id="ftOut"></p></section>
+    </div>
+    <section class="card"><h2>Lời nhắn mới nhất <span id="lc" style="letter-spacing:0;text-transform:none"></span></h2>
+      <p class="empty" style="margin:-4px 0 10px">Bấm <b>Ẩn</b> nếu một lời không phù hợp (nêu tên người, xúc phạm…). Lời đang chạy sẽ mờ đi ngay.</p>
+      <div class="list" id="list"><p class="empty">Chưa có lời nhắn nào.</p></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="js/qrcode.js"></script>
+<script type="module">
+import { CONFIG, SPEEDS } from "./js/config.js";
+import { backend } from "./js/backend.js";
+import { checkMessage } from "./js/filter.js";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1800)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const api = await backend();
+$("#mode").textContent = api.mode==="demo" ? "Chế độ thử (chưa nối Firebase)" : "Đã nối Firebase";
+$("#mode").classList.toggle("demo", api.mode==="demo");
+
+// link điện thoại = thư mục hiện tại
+const phoneURL = new URL("./", location.href).href;
+$("#url").textContent = phoneURL;
+try{ const q=qrcode(0,"M"); q.addData(phoneURL); q.make(); $("#qr").innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true}); }catch{ $("#qr").textContent="(không tải được QR)"; }
+$("#copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(phoneURL); toast("Đã sao chép link"); }catch{ prompt("Sao chép link:",phoneURL); } };
+$("#dl").onclick=()=>{ const svg=$("#qr svg"); if(!svg) return; const img=new Image(); img.onload=()=>{ const c=document.createElement("canvas"); c.width=c.height=1200; const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,1200,1200); x.drawImage(img,0,0,1200,1200); const a=document.createElement("a"); a.download="HandInHand_QR.png"; a.href=c.toDataURL("image/png"); a.click(); }; img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg.outerHTML); };
+
+$("#ftIn").oninput=e=>{ const v=e.target.value.trim(); if(!v){$("#ftOut").textContent="";return} const r=checkMessage(v);
+  $("#ftOut").textContent = r.ok ? "✓ Được chiếu" : r.reason==="care" ? "✕ Không chiếu: nội dung về tự hại, điện thoại sẽ mở khung Hỗ trợ 24/7" : r.reason==="contact" ? "✕ Chặn: có số điện thoại / email / link" : `✕ Chặn: ${r.hits.join(", ")}`; };
+
+let started=false;
+function start(){ if(started) return; started=true;
+  let session=0; const all=new Map();
+  api.onState(s=>{
+    session = s.sessionStart || session;
+    const sc = s.scene || "live"; $$("[data-scene]").forEach(b=>b.classList.toggle("on", b.dataset.scene===sc));
+    const sec = s.runSec || SPEEDS[CONFIG.led.speed]; $$("#speed button").forEach(b=>b.classList.toggle("on", SPEEDS[b.dataset.k]===sec));
+    render();
+  });
+  api.onCount(n=>$("#nPhone").textContent=n);
+  api.onMessages(ch=>{ for(const c of ch){ if(c.type==="removed") all.delete(c.id); else all.set(c.id,c); } render(); },
+    e=>{ $("#list").innerHTML=`<p class="err">Không đọc được lời nhắn (${esc(e.code||e.message)}). Kiểm tra email trong firestore.rules có đúng tài khoản đang đăng nhập không.</p>`; });
+  function render(){
+    const ms=[...all.values()].filter(m=>!session||(m.t||Date.now())>=session).sort((a,b)=>(b.t||0)-(a.t||0));
+    const shown=ms.filter(m=>!m.hidden && checkMessage(m.text).ok);
+    $("#nSess").textContent=shown.length; $("#nHid").textContent=ms.filter(m=>m.hidden).length; $("#lc").textContent=ms.length?`· ${ms.length}`:"";
+    if(!ms.length){ $("#list").innerHTML='<p class="empty">Chưa có lời nhắn nào.</p>'; return; }
+    $("#list").innerHTML=ms.slice(0,200).map(m=>{ const f=checkMessage(m.text); const tm=m.t?new Date(m.t).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"";
+      return `<div class="msg ${m.hidden?"off":""} ${f.ok?"":"flag"}"><div><p>${esc(m.text)}</p><small>${tm}${f.ok?"":" · bộ lọc đã chặn, không lên LED"}${m.hidden?" · đã ẩn":""}</small></div>${f.ok?`<button data-id="${esc(m.id)}" data-h="${m.hidden?0:1}">${m.hidden?"Hiện lại":"Ẩn"}</button>`:""}</div>`}).join("");
+  }
+  $("#list").onclick=async e=>{ const b=e.target.closest("button[data-id]"); if(!b) return; b.disabled=true;
+    try{ await api.setHidden(b.dataset.id, b.dataset.h==="1"); toast(b.dataset.h==="1"?"Đã ẩn":"Đã hiện lại"); }catch(err){ toast("Lỗi: "+(err.code||err.message)); b.disabled=false; } };
+  $$("[data-scene]").forEach(b=>b.onclick=async()=>{ try{ await api.setState({scene:b.dataset.scene}); }catch(err){ toast("Lỗi: "+(err.code||err.message)); } });
+  $$("#speed button").forEach(b=>b.onclick=()=>api.setState({runSec:SPEEDS[b.dataset.k]}).catch(err=>toast("Lỗi: "+(err.code||err.message))));
+  $("#reset").onclick=async()=>{ if(!confirm("Chạy lại từ đầu?\n\nMàn LED sẽ xoá bàn tay và bộ đếm, chỉ nhận lời nhắn mới từ bây giờ. Lời nhắn cũ vẫn lưu trong Firebase.")) return;
+    try{ await api.newSession(); await api.resetCount(); await api.setState({scene:"live"}); toast("Đã bắt đầu buổi mới"); }catch(err){ toast("Lỗi: "+(err.code||err.message)); } };
+}
+$("#out").onclick=()=>api.signOut();
+if(api.mode==="demo"){ $("#app").hidden=false; $("#out").hidden=true; start(); }
+else api.onAuth(u=>{ $("#login").hidden=!!u; $("#app").hidden=!u; if(u) start(); });
+$("#login").onsubmit=async e=>{ e.preventDefault(); $("#lerr").textContent="";
+  try{ await api.signIn($("#le").value.trim(), $("#lp").value); }catch{ $("#lerr").textContent="Sai email hoặc mật khẩu."; } };
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+rules_version = '2';
+// Dán toàn bộ nội dung này vào Firebase → Firestore Database → Rules → Publish.
+// Sửa email trong isAdmin() thành email tài khoản điều khiển của bạn.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email in ['dieukhien@handinhand.vn'];
+    }
+    // Lời nhắn: ai cũng GỬI được (ẩn danh), nhưng chỉ tài khoản điều khiển mới ĐỌC/ẨN được
+    match /messages/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['text', 'createdAt', 'hidden'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.hidden == false;
+      allow read, update, delete: if isAdmin();
+    }
+    // Số người đã gửi (hiện trên điện thoại): chỉ được cộng thêm 1
+    match /stats/main {
+      allow read: if true;
+      allow create: if isAdmin() || (request.resource.data.keys().hasOnly(['count']) && request.resource.data.count == 1);
+      allow update: if isAdmin()
+        || (request.resource.data.keys().hasOnly(['count']) && request.resource.data.count == resource.data.count + 1);
+    }
+    // Trạng thái màn LED: chỉ tài khoản điều khiển được đổi
+    match /control/state {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

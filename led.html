@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand in Hand – Màn LED</title>
+<link rel="icon" href="assets/logo_white.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#EAF1FF;font-family:"Be Vietnam Pro",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== LED ===== */
+.ledbox{position:relative;width:100%;aspect-ratio:4224/1600;transition:aspect-ratio .3s;border-radius:12px;overflow:hidden;container-type:inline-size;
+  background:#050E26 url(assets/wash_led.jpg) center/cover;box-shadow:0 0 0 1px #1C2A52,0 30px 80px -50px rgba(20,50,140,.7)}
+.ledbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.ledbox::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(84,126,214,.08);mix-blend-mode:screen}
+.ledbox::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(130% 120% at 50% 50%,transparent 60%,rgba(0,0,0,.55))}
+.hud{position:absolute;inset:0;z-index:4;pointer-events:none;font:300 1.05cqw/1.2 "Be Vietnam Pro",sans-serif;color:#9DB6EA;letter-spacing:.08em}
+.hud .c{position:absolute;width:2.4cqw;height:2.4cqw;border:1.5px solid rgba(170,205,255,.55)}
+.hud .c1{left:1.2cqw;top:2.2cqw;border-right:0;border-bottom:0}.hud .c2{right:1.2cqw;top:2.2cqw;border-left:0;border-bottom:0}
+.hud .c3{left:1.2cqw;bottom:2.2cqw;border-right:0;border-top:0}.hud .c4{right:1.2cqw;bottom:2.2cqw;border-left:0;border-top:0}
+.hud .tl{position:absolute;left:2.4cqw;top:2.7cqw;display:flex;gap:1cqw;align-items:center}
+.hud .pz{width:1.5cqw;height:1.5cqw;fill:none;stroke:#BCD3F7;stroke-width:1.4;stroke-linejoin:round}
+.hud .lt{position:relative;display:inline-block;padding-bottom:.45cqw}
+.hud .ln2{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(169,193,238,.25);overflow:hidden}
+.hud .ln2::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,#DCEBFF,transparent);animation:listen 4.5s ease-in-out infinite}
+@keyframes listen{0%{left:-40%}100%{left:100%}}
+.hud .tl b{font-weight:500;color:#E6F0FF}
+.hud .tr{position:absolute;right:2.4cqw;top:2.7cqw;font-variant-numeric:tabular-nums}
+.hud .bl{position:absolute;left:2.4cqw;bottom:2.6cqw;font-variant-numeric:tabular-nums}
+.hud .br{position:absolute;right:2.4cqw;top:2.7cqw;width:24cqw;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:.22cqw;background:rgba(120,160,255,.18);margin-top:.6cqw;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5E9BFF,#EAF3FF);box-shadow:0 0 1cqw #9CC4FF;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.idle,.fintxt{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;align-items:center;opacity:0;transition:opacity 1.4s}
+.ledbox canvas{z-index:1}
+.idle{justify-content:center;text-align:center}
+.idle>div{display:flex;flex-direction:column;align-items:center}
+.idle.on,.fintxt.on{opacity:1}
+.idle .k{font:400 1.05cqw "Be Vietnam Pro";letter-spacing:.42em;color:#8FB0EA;display:flex;align-items:center;gap:1.2cqw;opacity:0;transition:opacity 1.2s .2s}
+.idle .k::before{content:"";width:3.4cqw;height:1px;background:linear-gradient(90deg,transparent,#9CC4FF)}
+.idle h3{font:500 9cqw/1.05 "Playfair Display";letter-spacing:-.01em;margin:1.2cqw 0 0;white-space:nowrap}
+.idle h3 span{display:inline-block;opacity:0;background:linear-gradient(180deg,#FFFFFF 30%,#B9D2FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.idle h3 span.in{background:linear-gradient(180deg,#C9DCFF,#8FB8F5);-webkit-background-clip:text;background-clip:text;font-style:italic;font-weight:400;padding:0 .02em}
+.idle.on h3 span{animation:letter 1.8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 85ms + .3s)}
+@keyframes letter{from{opacity:0;transform:translateY(1.4cqw);filter:blur(10px) drop-shadow(0 0 0 rgba(140,190,255,0))}to{opacity:1;transform:none;filter:blur(0) drop-shadow(0 0 1.2cqw rgba(140,190,255,.25))}}
+.idle .ln{width:0;height:1px;background:linear-gradient(90deg,transparent,#BFD8FF,transparent);margin:2.2cqw 0 1.9cqw;transition:width 2s cubic-bezier(.2,.8,.2,1) 1.2s}
+.idle.on .ln{width:34cqw}
+.idle .q{font:400 2.4cqw/1.3 "Be Vietnam Pro";color:#EAF1FF;opacity:0;transform:translateY(.8cqw);transition:opacity 1.4s 1.6s,transform 1.4s 1.6s}
+.idle .q em{font-style:normal;color:#9CC4FF;font-weight:300}
+.idle .tap{display:flex;gap:1.2cqw;align-items:center;margin-top:2.8cqw;padding:1cqw 1.6cqw 1cqw 1.2cqw;border:1px solid rgba(169,193,238,.35);border-radius:999px;width:max-content;font:400 1.55cqw "Be Vietnam Pro";color:#EEF3FF;opacity:0;transition:opacity 1.4s 2.2s}
+.idle.on .k,.idle.on .q,.idle.on .tap{opacity:1;transform:none}
+.tapico{width:3.2cqw;height:3.2cqw;flex:none;overflow:visible}
+.tapico .w{fill:none;stroke:#9CC4FF;stroke-width:1.6;stroke-linecap:round;opacity:0;animation:wave 2.4s infinite}
+.tapico .w2{animation-delay:.3s}.tapico .w3{animation-delay:.6s}
+@keyframes wave{0%{opacity:0}30%{opacity:1}70%,100%{opacity:0}}
+.wm{position:absolute;left:4cqw;top:50%;transform:translateY(-50%);z-index:0;pointer-events:none;font:300 5.6cqw/1.08 "Be Vietnam Pro";color:rgba(170,200,255,.07);transition:opacity 1.4s;opacity:0}
+.hint{position:absolute;left:6cqw;bottom:3cqw;z-index:4;display:flex;gap:.9cqw;align-items:center;font:400 1.3cqw "Be Vietnam Pro";color:#DCE7FF;letter-spacing:.04em;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.hint .tapico{width:2cqw;height:2cqw}
+.ledbox[data-scene=live] .wm,.ledbox[data-scene=live] .hint{opacity:1}
+.fintxt{justify-content:space-between;padding:0 7cqw}
+.fintxt>div{width:26cqw;opacity:0;transform:translateY(1.6cqw);filter:blur(6px);transition:opacity 2s,transform 2.4s cubic-bezier(.2,.8,.2,1),filter 2s}
+.fintxt.on>div{opacity:1;transform:none;filter:none}
+.fintxt.on .r{transition-delay:.9s}
+.fintxt .l i{font-style:italic;font-weight:400;color:#BCD3F7}
+.fintxt .l{font:500 6.4cqw/1.02 "Playfair Display";letter-spacing:.01em;color:#F4F8FF;text-shadow:0 0 1.6cqw rgba(150,200,255,.35)}
+.fintxt .r{text-align:right}
+.fintxt .r span{display:block;font:600 2.4cqw/1.4 "Be Vietnam Pro";letter-spacing:.2em;color:#EEF4FF}
+.fintxt .r .s2{color:#C9DCFA}.fintxt .r .s3{color:#A9C6F2}
+.fintxt .r small{display:block;margin-top:2.2cqw;font:400 1.35cqw/1.4 "Be Vietnam Pro";color:#AFC4EA}
+.fintxt .r small #finB{display:inline;font:inherit;letter-spacing:0;color:inherit}
+.fintxt .r small b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.idle .slog{font:600 1.55cqw "Be Vietnam Pro";letter-spacing:.34em;color:#DCE8FF;gap:1.4cqw}
+.idle .slog::before,.idle .slog::after{content:"";width:4cqw;height:1px;background:linear-gradient(90deg,transparent,#9CC4FF)}
+.idle .slog::after{background:linear-gradient(90deg,#9CC4FF,transparent)}
+.idle .slog i{font-style:normal;color:#7FA6E8;letter-spacing:0}
+.hud .pb{color:#8FA9D8}
+.pend{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#06102A;font-size:13px}
+.pend ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.pend li{display:flex;gap:8px;align-items:center}.pend li span{flex:1;color:#C9D7F5}
+.pend button{border:1px solid var(--line);background:#0E2152;color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+.src{color:var(--mute);font-size:13px;margin:10px 0 0}
+.lctrl .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink)}
+.lctrl .chk span{color:var(--mute)}
+@keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.ledbox.full{position:fixed;inset:0;margin:auto;z-index:100;width:min(100vw,calc(100vh * 2.64));height:auto;max-height:100vh;border-radius:0}
+.backdrop{position:fixed;inset:0;background:#000;z-index:99}
+
+
+/* trang LED: khung luôn vừa khít màn hình, giữ đúng tỉ lệ, phần dư màu đen */
+.ledbox{position:fixed!important;inset:0;margin:auto;width:min(100vw,calc(100vh * var(--ar)))!important;height:auto;max-height:100vh;border-radius:0!important;box-shadow:none!important;aspect-ratio:var(--ar)!important}
+body.nocur,body.nocur *{cursor:none}
+.ov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(2,6,18,.86);backdrop-filter:blur(6px)}
+.ov .card{width:min(92vw,380px);background:#07122E;border:1px solid #1C2A52;border-radius:16px;padding:24px;display:grid;gap:12px}
+.ov h2{margin:0;font:500 24px "Playfair Display",serif}
+.ov p{margin:0;color:#9DB2DD;font-size:14px}
+.ov input{background:#030A1E;border:1px solid #1C2A52;color:#EAF1FF;border-radius:10px;padding:12px;font:15px "Be Vietnam Pro"}
+.ov button{border:0;background:#EAF1FF;color:#06102A;border-radius:10px;padding:12px;font:600 15px "Be Vietnam Pro";cursor:pointer}
+.ov .e{color:#FF9AA8;font-size:13px;min-height:1em}
+.go{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:150;border:1px solid #2A3B6E;background:rgba(7,17,43,.9);color:#fff;border-radius:999px;padding:12px 20px;font:500 15px "Be Vietnam Pro";cursor:pointer;transition:opacity .4s}
+.net{position:fixed;left:12px;top:12px;z-index:150;background:#5B1020;color:#fff;font:500 13px "Be Vietnam Pro";padding:6px 12px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="ledbox" id="ledbox" data-scene="live">
+    <canvas id="lc"></canvas>
+        <div class="hint"><svg class="tapico" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="9" width="16" height="26" rx="4" fill="none" stroke="#DCE9FF" stroke-width="1.6"/><path class="w" d="M26 17a6 6 0 0 1 0 8"/><path class="w w2" d="M29.5 14a11 11 0 0 1 0 14"/><path class="w w3" d="M33 11a16 16 0 0 1 0 20"/></svg><span>Chạm vòng tay vào điện thoại để gửi lời nhắn ẩn danh</span></div>
+    <div class="idle" id="idle"><div>
+      <div class="k slog">DÁM NÓI <i>–</i> DÁM NGHE <i>–</i> DÁM CHỞ CHE</div>
+      <h3 aria-label="Hand in Hand"><span style="--i:0">H</span><span style="--i:1">a</span><span style="--i:2">n</span><span style="--i:3">d</span><span style="--i:4">&nbsp;</span><span style="--i:5" class=in>i</span><span style="--i:6" class=in>n</span><span style="--i:7">&nbsp;</span><span style="--i:8">H</span><span style="--i:9">a</span><span style="--i:10">n</span><span style="--i:11">d</span></h3>
+      <div class="ln"></div>
+      <div class="q">Có điều gì bạn muốn nói <em>hôm nay?</em></div>
+      <div class="tap"><svg class="tapico" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="9" width="16" height="26" rx="4" fill="none" stroke="#DCE9FF" stroke-width="1.6"/><path class="w" d="M26 17a6 6 0 0 1 0 8"/><path class="w w2" d="M29.5 14a11 11 0 0 1 0 14"/><path class="w w3" d="M33 11a16 16 0 0 1 0 20"/></svg><span>Chạm vòng tay vào mặt sau điện thoại để gửi lời nhắn ẩn danh</span></div>
+    </div></div>
+    <div class="fintxt" id="fintxt"><div class="l">Hand<br><i>in</i> Hand</div><div class="r"><span class="s1">DÁM NÓI</span><span class="s2">DÁM NGHE</span><span class="s3">DÁM CHỞ CHE</span><small><b id="finN">0</b> tiếng nói từ khán giả<span id="finB"></span></small></div></div>
+    <div class="hud">
+      <div class="tl"><svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5.2a2.3 2.3 0 1 1 4.6 0H19v5.2a2.3 2.3 0 1 0 0 4.6V20h-5.2a2.3 2.3 0 1 0-4.6 0H4v-5.2a2.3 2.3 0 1 1 0-4.6z"/></svg><span class="lt"><b>Đang lắng nghe</b><i class="ln2"></i></span><span>· Hand in Hand</span></div>
+      <div class="br"><span id="pct">0 tiếng nói</span><span id="pctB" class="pb"></span><div class="bar"><i id="barI"></i></div></div>
+    </div>
+  </div>
+<button class="go" id="go">Bấm để mở toàn màn hình (phím F)</button>
+<div class="net" id="net" hidden>Mất kết nối mạng · đang thử lại…</div>
+<div class="ov" id="login" hidden><form class="card" id="lf">
+  <h2>Màn LED</h2><p>Đăng nhập bằng tài khoản điều khiển để màn LED nhận lời nhắn.</p>
+  <input id="le" type="email" placeholder="Email" autocomplete="username" required>
+  <input id="lp" type="password" placeholder="Mật khẩu" autocomplete="current-password" required>
+  <div class="e" id="lerr"></div><button>Đăng nhập</button></form></div>
+<script type="module">
+import { CONFIG, SPEEDS } from "./js/config.js";
+import { backend } from "./js/backend.js";
+import { createLED } from "./js/ledfx.js";
+import { checkMessage } from "./js/filter.js";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+// tỉ lệ khung: mặc định LED 4224×1600; thêm ?r=16x9 nếu dùng màn chiếu 16:9
+const r=(new URLSearchParams(location.search).get("r")||"4224x1600").split(/[x:\/]/).map(Number);
+document.documentElement.style.setProperty("--ar", (r[0]>0&&r[1]>0)? `${r[0]}/${r[1]}` : "4224/1600");
+
+let shown=0, target=0, raf=0;
+function countTo(n){ target=n; if(!raf) raf=requestAnimationFrame(tick); }
+function tick(){ shown += Math.max(1, Math.ceil(Math.abs(target-shown)/8)) * Math.sign(target-shown); if(Math.abs(target-shown)<1) shown=target;
+  $("#pct").textContent=`${shown} tiếng nói`; $("#finN").textContent=shown; raf = shown!==target ? requestAnimationFrame(tick) : 0; }
+const led = createLED($("#lc"), {
+  filter: checkMessage, goal: 60, autoFinale: false, pieces: CONFIG.led.pieces, runSec: SPEEDS[CONFIG.led.speed]||9.5,
+  onCount: s => { countTo(s.arrived); $("#barI").style.width=(s.pct*100)+"%"; },
+  onStage: st => {
+    if (st==="idle"||st==="live"||st==="reset") $("#ledbox").dataset.scene = st==="reset" ? "live" : st;
+    if (st==="finale-start") $("#ledbox").dataset.scene="finale";
+    $("#idle").classList.toggle("on", st==="idle");
+    if (st==="final") $("#fintxt").classList.add("on");
+    if (st==="reset"||st==="live"||st==="idle") $("#fintxt").classList.remove("on");
+  }
+});
+window.__led = led;
+
+// toàn màn hình + ẩn con trỏ
+const fs=()=>{ (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{}); };
+$("#go").onclick=fs;
+addEventListener("keydown",e=>{ if(e.key==="f"||e.key==="F") fs(); });
+document.addEventListener("fullscreenchange",()=>{ $("#go").hidden=!!document.fullscreenElement; });
+let ct; addEventListener("mousemove",()=>{ document.body.classList.remove("nocur"); clearTimeout(ct); ct=setTimeout(()=>document.body.classList.add("nocur"),2500); });
+addEventListener("offline",()=>$("#net").hidden=false); addEventListener("online",()=>$("#net").hidden=true);
+// giữ màn hình không tắt
+let wl=null; const wake=async()=>{ try{ wl=await navigator.wakeLock?.request("screen"); }catch{} };
+wake(); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") wake(); });
+
+const api = await backend();
+let started=false;
+function start(){
+  if(started) return; started=true;
+  let session=null, token=null, scene=null, first=true; const seen=new Map(); // id -> {t, hidden}
+  const inSession = m => !session || (m.t||0) >= session;
+  let msgSub=false, pendingFinale=false;
+  api.onState(s=>{
+    if (s.runSec) led.setRunSec(s.runSec);
+    if (token!==null && s.resetToken && s.resetToken!==token) { led.reset(); scene="live"; }
+    token = s.resetToken ?? token ?? 0; session = s.sessionStart || session || 0;
+    const want = s.scene || "live";
+    if (want!==scene) { scene=want; if (first && want==="finale") pendingFinale=true; else led.setScene(want); }
+    if (!msgSub) { msgSub=true; subMessages(); } // chỉ đọc lời nhắn sau khi biết phiên hiện tại bắt đầu lúc nào
+  });
+  function subMessages(){ api.onMessages(changes=>{
+    for (const ch of changes) {
+      if (ch.type==="removed") { led.hide(ch.id); continue; }
+      const prev=seen.get(ch.id); seen.set(ch.id,{t:ch.t,hidden:ch.hidden});
+      if (ch.hidden) { led.hide(ch.id); continue; }
+      if (!inSession(ch)) continue;
+      if (first) { if (checkMessage(ch.text).ok) led.restore(ch.id); continue; }      // tải lại trang giữa chừng: không chiếu lại lời cũ
+      if (!led.has(ch.id)) led.push(ch.text, { id: ch.id });
+    }
+    if (first && pendingFinale) { pendingFinale=false; setTimeout(()=>led.setScene("finale"),800); }
+    first=false;
+  }, e=>{ console.error(e); $("#net").hidden=false; $("#net").textContent="Không đọc được lời nhắn: kiểm tra đăng nhập hoặc firestore.rules"; }); }
+}
+if (api.mode==="demo") start();
+else api.onAuth(u=>{ $("#login").hidden=!!u; if(u) start(); });
+$("#lf").onsubmit=async e=>{ e.preventDefault(); $("#lerr").textContent="";
+  try{ await api.signIn($("#le").value.trim(), $("#lp").value); }catch(err){ $("#lerr").textContent="Sai email hoặc mật khẩu."; } };
+</script>
+</body>
+</html>
